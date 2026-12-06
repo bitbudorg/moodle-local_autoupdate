@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_autoupdate/rollback
+
+    Settings of the rollback points.
+
+    Context variables required for this template:
+    * action, sesskey, pro, dir, moodledata, presync, presyncok, rsync (bool), rsyncpath, keepdays (value, label, selected), excludes
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "x", "pro": false, "dir": "/var/moodledata/local_autoupdate/rollback",
+        "moodledata": false, "presync": false, "presyncok": true, "rsync": true, "keepdays": [], "excludes": ""
+    }
+}}
+<form method="post" action="{{action}}" class="local-autoupdate la-form" id="local-autoupdate-rollback">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="save" value="1">
+    <div class="card la-section">
+        <div class="card-body">
+            <h3 class="la-section-title">{{#str}} rb_title, local_autoupdate {{/str}}</h3>
+            <ol class="la-flow">
+                <li>{{#str}} rb_flow_1, local_autoupdate {{/str}}</li>
+                <li>{{#str}} rb_flow_2, local_autoupdate {{/str}}</li>
+                <li>{{#str}} rb_flow_3, local_autoupdate, {{dir}} {{/str}}</li>
+                <li>{{#str}} rb_flow_4, local_autoupdate {{/str}}</li>
+                <li>{{#str}} rb_flow_5, local_autoupdate {{/str}}</li>
+            </ol>
+            <div class="la-note">{{#str}} rb_failsafe, local_autoupdate {{/str}}</div>
+
+            <h4 class="la-subtitle">{{#str}} rb_moodledata, local_autoupdate {{/str}}</h4>
+            <label class="la-switch">
+                <input type="checkbox" name="rollbackmoodledata" value="1" {{#moodledata}}checked{{/moodledata}}>
+                <span>{{#str}} rb_moodledata_label, local_autoupdate {{/str}}</span>
+            </label>
+            <div class="la-help">{{#str}} rb_moodledata_help, local_autoupdate {{/str}}</div>
+            <div class="la-field" data-show-if="rollbackmoodledata=1">
+                <label class="la-switch{{^pro}} la-disabled{{/pro}}">
+                    <input type="checkbox" name="presync" value="1" {{#presync}}checked{{/presync}} {{^pro}}disabled{{/pro}}>
+                    <span>{{#str}} rb_presync_label, local_autoupdate {{/str}}
+                        {{^pro}}<span class="la-badge la-badge-info">Pro</span>{{/pro}}</span>
+                </label>
+                <div class="la-help">{{#str}} rb_presync_help, local_autoupdate {{/str}}
+                    {{#rsync}}<span class="la-badge la-badge-ok">rsync: {{rsyncpath}}</span>{{/rsync}}
+                    {{^rsync}}<span class="la-badge la-badge-neutral">{{#str}} rb_norsync, local_autoupdate {{/str}}</span>{{/rsync}}
+                </div>
+                <div class="la-warning"{{#presyncok}} data-show-if="presync="{{/presyncok}}>{{#str}} rb_slow_warning, local_autoupdate {{/str}}</div>
+            </div>
+            <div class="la-field" data-show-if="rollbackmoodledata=1">
+                <label class="la-field-label" for="la-excludes">{{#str}} excludes, local_autoupdate {{/str}}</label>
+                <textarea class="form-control" id="la-excludes" name="excludes" rows="3">{{excludes}}</textarea>
+                <div class="la-help">{{#str}} excludes_help, local_autoupdate {{/str}}</div>
+            </div>
+
+            <h4 class="la-subtitle">{{#str}} rb_keep, local_autoupdate {{/str}}</h4>
+            <div class="la-field la-inline">
+                <select class="custom-select form-select" name="rollbackkeepdays" aria-label="{{#str}} rb_keep, local_autoupdate {{/str}}">
+                    {{#keepdays}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/keepdays}}
+                </select>
+            </div>
+            <div class="la-help">{{#str}} rb_keep_help, local_autoupdate {{/str}}</div>
+
+            <div class="la-actions">
+                <button type="submit" class="btn btn-primary">{{#str}} savechanges {{/str}}</button>
+            </div>
+        </div>
+    </div>
+</form>

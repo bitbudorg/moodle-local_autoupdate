@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_autoupdate/hero
+
+    Status box at the top of the overview.
+
+    Context variables required for this template:
+    * hero.state - uptodate|update|running|blocked
+    * hero.icon, hero.title, hero.subtitle, hero.text, hero.notice
+    * hero.primary - url, text of the main button (optional)
+    * hero.checking, hero.checkingtext, hero.spinner, hero.lastcheck, hero.checknowurl, hero.checknow
+
+    Example context (json):
+    {
+        "hero": {"state": "update", "icon": "", "title": "Moodle 5.3.2 is available", "subtitle": "Installed: 5.3.1",
+                 "text": "", "primary": {"url": "#", "text": "Update now"}, "checking": false, "lastcheck": "Checked today",
+                 "checknowurl": "#", "checknow": "Check for updates"}
+    }
+}}
+{{#hero}}
+<div class="card la-hero la-hero-{{state}}">
+    <div class="card-body la-hero-body">
+        <div class="la-hero-icon" aria-hidden="true">{{{icon}}}</div>
+        <div class="la-hero-text">
+            <h3 class="la-hero-title">{{title}}</h3>
+            <div class="la-hero-subtitle">{{subtitle}}</div>
+            {{#text}}<p class="la-hero-desc">{{text}}</p>{{/text}}
+            {{#notice}}<p class="la-hero-notice">{{notice}}</p>{{/notice}}
+            <div class="la-hero-meta" data-region="checkstate" role="status" aria-live="polite">
+                {{#checking}}{{{spinner}}} {{checkingtext}}{{/checking}}
+                {{^checking}}{{lastcheck}}{{/checking}}
+            </div>
+        </div>
+        <div class="la-hero-actions">
+            {{#primary}}
+            <a class="btn btn-primary btn-lg" href="{{url}}">{{text}}</a>
+            {{/primary}}
+            <a class="btn btn-secondary" href="{{checknowurl}}" data-action="local-autoupdate-check">{{checknow}}</a>
+        </div>
+    </div>
+</div>
+{{/hero}}

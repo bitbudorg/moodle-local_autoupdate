@@ -1,0 +1,71 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_autoupdate/codeextra
+
+    Files in the code directory that are not part of Moodle or of an installed plugin.
+
+    Context variables required for this template:
+    * found, noref, more, approximate (bool), action, sesskey, release, items [{path, value}]
+
+    Example context (json):
+    {
+        "found": true, "noref": false, "more": false, "approximate": false, "release": "5.1.2",
+        "action": "#", "sesskey": "x",
+        "items": [{"path": "robots.txt", "value": "robots.txt"}, {"path": "tools/", "value": "tools"}]
+    }
+}}
+{{#found}}
+<div class="card la-section" id="la-codeextra">
+    <div class="card-body">
+        <h3 class="la-section-title">{{#str}} codeextra_title, local_autoupdate {{/str}}</h3>
+        <p class="text-muted">{{#str}} codeextra_desc, local_autoupdate {{/str}}</p>
+        {{#approximate}}<p class="la-note small">{{#str}} codeextra_approximate, local_autoupdate, {{release}} {{/str}}</p>{{/approximate}}
+        <form method="post" action="{{action}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <ul class="la-list la-codeextra-list">
+                {{#items}}
+                <li class="la-list-item">
+                    <label class="la-check mb-0">
+                        <input type="checkbox" name="keep[]" value="{{value}}" checked>
+                        <code>{{path}}</code>
+                    </label>
+                </li>
+                {{/items}}
+            </ul>
+            {{#more}}<p class="la-muted small">{{#str}} codeextra_more, local_autoupdate {{/str}}</p>{{/more}}
+            <div class="la-actions">
+                <button type="submit" class="btn btn-primary">{{#str}} codeextra_keep, local_autoupdate {{/str}}</button>
+                <span class="la-muted small">{{#str}} codeextra_keephint, local_autoupdate {{/str}}</span>
+            </div>
+        </form>
+    </div>
+</div>
+{{/found}}
+{{#noref}}
+<div class="card la-section" id="la-codeextra">
+    <div class="card-body">
+        <h3 class="la-section-title">{{#str}} codeextra_title, local_autoupdate {{/str}}</h3>
+        <p class="text-muted">{{#str}} codeextra_noref_desc, local_autoupdate {{/str}}</p>
+        <form method="post" action="{{action}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="buildref" value="1">
+            <button type="submit" class="btn btn-secondary">{{#str}} codeextra_buildref, local_autoupdate {{/str}}</button>
+        </form>
+    </div>
+</div>
+{{/noref}}

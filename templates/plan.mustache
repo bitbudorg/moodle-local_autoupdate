@@ -1,0 +1,171 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_autoupdate/plan
+
+    Update planning: what is updated, several possible updates, when.
+
+    Context variables required for this template:
+    * action, sesskey, pro, protext
+    * coretypes - list of value, title, desc, checked, pro, disabled
+    * updateplugins, compatmodes (value, label, selected)
+    * strategies - list of value, title, desc, checked; maxbranches, minages (value, label, selected)
+    * auto, manual, trigger (task/cli flags), fixedtime, core (schedule_fields context), pluginsown, plugins (schedule_fields)
+    * preview - list of texts; cron - text, warning; timezone, timezonelink
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "x", "pro": false, "coretypes": [], "strategies": [], "preview": [],
+        "cron": {"text": "Cron ran 1 minute ago", "warning": false}
+    }
+}}
+<form method="post" action="{{action}}" class="local-autoupdate la-form" id="local-autoupdate-plan">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+
+    <div class="card la-section">
+        <div class="card-body">
+            <h3 class="la-section-title">{{#str}} plan_what, local_autoupdate {{/str}}</h3>
+            <div class="la-choices">
+                {{#coretypes}}
+                <label class="la-choice{{#disabled}} la-disabled{{/disabled}}">
+                    <input type="radio" name="upgradetype" value="{{value}}" {{#checked}}checked{{/checked}}
+                           {{#disabled}}disabled{{/disabled}}>
+                    <span class="la-choice-body">
+                        <span class="la-choice-title">{{title}} {{#pro}}<span class="la-badge la-badge-info">Pro</span>{{/pro}}</span>
+                        <span class="la-choice-desc">{{desc}}</span>
+                    </span>
+                </label>
+                {{/coretypes}}
+            </div>
+            <div class="la-field" data-hide-if="upgradetype=plugins">
+                <label class="la-switch">
+                    <input type="checkbox" name="updateplugins" value="1" {{#updateplugins}}checked{{/updateplugins}}>
+                    <span>{{#str}} plan_withplugins, local_autoupdate {{/str}}</span>
+                </label>
+            </div>
+            <div class="la-field" data-hide-if="upgradetype=plugins">
+                <label class="la-field-label" for="la-compatmode">{{#str}} compatmode, local_autoupdate {{/str}}</label>
+                <select class="custom-select form-select" id="la-compatmode" name="compatmode">
+                    {{#compatmodes}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/compatmodes}}
+                </select>
+                <div class="la-help">{{#str}} plan_compat_help, local_autoupdate {{/str}}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card la-section" data-hide-if="upgradetype=plugins">
+        <div class="card-body">
+            <h3 class="la-section-title">{{#str}} plan_several, local_autoupdate {{/str}}</h3>
+            <p class="la-muted">{{#str}} plan_several_desc, local_autoupdate {{/str}}</p>
+            <div class="la-choices la-choices-2">
+                {{#strategies}}
+                <label class="la-choice{{^pro}} la-disabled{{/pro}}">
+                    <input type="radio" name="corestrategy" value="{{value}}" {{#checked}}checked{{/checked}} {{^pro}}disabled{{/pro}}>
+                    <span class="la-choice-body">
+                        <span class="la-choice-title">{{title}}</span>
+                        <span class="la-choice-desc">{{desc}}</span>
+                    </span>
+                </label>
+                {{/strategies}}
+            </div>
+            <div class="la-row">
+                <div class="la-field">
+                    <label class="la-field-label" for="la-maxbranch">{{#str}} maxbranch, local_autoupdate {{/str}}
+                        {{^pro}}<span class="la-badge la-badge-info">Pro</span>{{/pro}}</label>
+                    <select class="custom-select form-select" id="la-maxbranch" name="maxbranch" {{^pro}}disabled{{/pro}}>
+                        {{#maxbranches}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/maxbranches}}
+                    </select>
+                </div>
+                <div class="la-field">
+                    <label class="la-field-label" for="la-minage">{{#str}} minage, local_autoupdate {{/str}}</label>
+                    <select class="custom-select form-select" id="la-minage" name="minage">
+                        {{#minages}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/minages}}
+                    </select>
+                    <div class="la-help">{{#str}} minage_help, local_autoupdate {{/str}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card la-section">
+        <div class="card-body">
+            <h3 class="la-section-title">{{#str}} plan_when, local_autoupdate {{/str}}</h3>
+            <div class="la-choices la-choices-2">
+                <label class="la-choice">
+                    <input type="radio" name="updatemode" value="auto" {{#auto}}checked{{/auto}}>
+                    <span class="la-choice-body">
+                        <span class="la-choice-title">{{#str}} updatemode_auto, local_autoupdate {{/str}}</span>
+                        <span class="la-choice-desc">{{#str}} plan_auto_desc, local_autoupdate {{/str}}</span>
+                    </span>
+                </label>
+                <label class="la-choice">
+                    <input type="radio" name="updatemode" value="manual" {{#manual}}checked{{/manual}}>
+                    <span class="la-choice-body">
+                        <span class="la-choice-title">{{#str}} updatemode_manual, local_autoupdate {{/str}}</span>
+                        <span class="la-choice-desc">{{#str}} plan_manual_desc, local_autoupdate {{/str}}</span>
+                    </span>
+                </label>
+            </div>
+
+            <div data-show-if="updatemode=auto">
+                {{#pro}}
+                <h4 class="la-subtitle">{{#str}} plan_coretimes, local_autoupdate {{/str}}</h4>
+                {{#core}}{{> local_autoupdate/schedule_fields }}{{/core}}
+
+                <h4 class="la-subtitle">{{#str}} plan_plugintimes, local_autoupdate {{/str}}</h4>
+                <div class="la-pills">
+                    <label class="la-pill"><input type="radio" name="pluginschedule" value="with" {{^pluginsown}}checked{{/pluginsown}}>
+                        <span>{{#str}} pluginschedule_with, local_autoupdate {{/str}}</span></label>
+                    <label class="la-pill"><input type="radio" name="pluginschedule" value="own" {{#pluginsown}}checked{{/pluginsown}}>
+                        <span>{{#str}} pluginschedule_own, local_autoupdate {{/str}}</span></label>
+                </div>
+                <div data-show-if="pluginschedule=own">
+                    {{#plugins}}{{> local_autoupdate/schedule_fields }}{{/plugins}}
+                </div>
+                {{/pro}}
+                {{^pro}}
+                <div class="la-fixed">
+                    <div class="la-fixed-time">{{fixedtime}}</div>
+                    <div class="la-muted">{{protext}}</div>
+                </div>
+                {{/pro}}
+
+                <div class="la-preview">
+                    <div class="la-field-label">{{#str}} plan_nextruns, local_autoupdate {{/str}}</div>
+                    <ul class="la-preview-list">
+                        {{#preview}}<li>{{.}}</li>{{/preview}}
+                    </ul>
+                    <div class="la-cron{{#cron.warning}} la-cron-warning{{/cron.warning}}">{{cron.text}}</div>
+                </div>
+
+                <details class="la-advanced">
+                    <summary>{{#str}} trigger_setting, local_autoupdate {{/str}}</summary>
+                    <div class="la-pills">
+                        <label class="la-pill"><input type="radio" name="trigger" value="task" {{^triggercli}}checked{{/triggercli}}>
+                            <span>{{#str}} trigger_task, local_autoupdate {{/str}}</span></label>
+                        <label class="la-pill"><input type="radio" name="trigger" value="cli" {{#triggercli}}checked{{/triggercli}}>
+                            <span>{{#str}} trigger_cron, local_autoupdate {{/str}}</span></label>
+                    </div>
+                    <div class="la-help" data-show-if="trigger=cli">{{clihelp}}</div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div class="la-actions">
+        <button type="submit" class="btn btn-primary">{{#str}} savechanges {{/str}}</button>
+    </div>
+</form>

@@ -1,0 +1,95 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_autoupdate/overview
+
+    Overview page of the plugin: status, summary cards, available updates, history.
+
+    Context variables required for this template:
+    * checkurl - URL of check_ajax.php
+    * sesskey - session key
+    * checking - whether an update check runs in the background
+    * hero - see local_autoupdate/hero
+    * cards - list of title, value, meta, state, icon, url
+    * updates - see local_autoupdate/updates
+    * disabled, hasdisabled - plugins taken out of the code base by an earlier update
+    * history - see local_autoupdate/history
+
+    Example context (json):
+    {
+        "checkurl": "https://example.org/local/autoupdate/check_ajax.php",
+        "sesskey": "abc",
+        "checking": false,
+        "hero": {"state": "uptodate", "title": "Your site is up to date", "subtitle": "Installed: 5.3.1", "icon": ""},
+        "cards": [{"title": "Automatic updates", "value": "Daily at 03:30", "meta": "Next run: tomorrow",
+                   "state": "ok", "icon": "", "url": "#"}],
+        "updates": {"title": "Available updates", "hasitems": false, "none": "No updates"},
+        "hasdisabled": false,
+        "history": {"title": "History", "hasrows": false, "none": "No runs yet"}
+    }
+}}
+<div class="local-autoupdate" id="local-autoupdate-overview" data-checkurl="{{checkurl}}" data-sesskey="{{sesskey}}"
+     data-checking="{{#checking}}1{{/checking}}{{^checking}}0{{/checking}}">
+    <div data-region="hero">
+        {{> local_autoupdate/hero }}
+    </div>
+
+    <div class="la-cards">
+        {{#cards}}
+        <a class="la-card card la-state-{{state}}" href="{{url}}">
+            <div class="card-body">
+                <div class="la-card-head"><span class="la-card-icon">{{{icon}}}</span><span>{{title}}</span></div>
+                <div class="la-card-value">{{value}}</div>
+                <div class="la-card-meta">{{meta}}</div>
+            </div>
+        </a>
+        {{/cards}}
+    </div>
+
+    <div data-region="updates">
+        {{> local_autoupdate/updates }}
+    </div>
+
+    {{#hasdisabled}}
+    <div class="card la-section">
+        <div class="card-body">
+            <h3 class="la-section-title">{{#str}} disabledplugins, local_autoupdate {{/str}}</h3>
+            <p class="text-muted">{{#str}} disabledplugins_desc, local_autoupdate {{/str}}</p>
+            <ul class="la-list">
+                {{#disabled}}
+                <li class="la-list-item la-plugin-row">
+                    <div>
+                        <div><strong>{{name}}</strong> <span class="la-muted">{{component}}{{#release}} · {{release}}{{/release}}</span>
+                            {{#uninstalled}}<span class="la-badge la-badge-neutral">{{#str}} disabledplugins_uninstalled, local_autoupdate {{/str}}</span>{{/uninstalled}}
+                        </div>
+                        <div class="small">{{reasons}}</div>
+                        <div class="la-muted small">{{#str}} disabledplugins_path, local_autoupdate, {{path}} {{/str}} · {{time}}</div>
+                    </div>
+                    <div class="la-plugin-actions">
+                        <a class="btn btn-sm btn-secondary" href="{{download}}">{{#str}} disabledplugins_download, local_autoupdate {{/str}}</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{{delete}}">{{#str}} disabledplugins_delete, local_autoupdate {{/str}}</a>
+                    </div>
+                </li>
+                {{/disabled}}
+            </ul>
+            <div class="la-warning mt-3">{{#str}} disabledplugins_risk, local_autoupdate {{/str}}</div>
+        </div>
+    </div>
+    {{/hasdisabled}}
+
+    {{> local_autoupdate/history }}
+</div>

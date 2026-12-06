@@ -1,0 +1,68 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_autoupdate/history
+
+    Runs of updates and rollbacks.
+
+    Context variables required for this template:
+    * history.title, history.hasrows, history.none, history.more, history.moreurl, history.moretext
+    * history.rows - list of date, type, trigger, state, class, versions, message, url
+
+    Example context (json):
+    {
+        "history": {"title": "History", "hasrows": true, "more": false,
+                    "rows": [{"date": "4/12/26, 22:47", "type": "Update", "trigger": "Manual", "state": "Successful",
+                              "class": "ok", "versions": "5.3.1 → 5.3.1+", "message": "", "url": "#"}]}
+    }
+}}
+{{#history}}
+<div class="card la-section">
+    <div class="card-body">
+        <h3 class="la-section-title">{{title}}</h3>
+        {{#hasrows}}
+        <div class="table-responsive">
+            <table class="table la-table la-history">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}} started, local_autoupdate {{/str}}</th>
+                        <th scope="col">{{#str}} jobtype, local_autoupdate {{/str}}</th>
+                        <th scope="col">{{#str}} state, local_autoupdate {{/str}}</th>
+                        <th scope="col">{{#str}} fromto, local_autoupdate {{/str}}</th>
+                        <th scope="col"><span class="sr-only visually-hidden">{{#str}} viewlog, local_autoupdate {{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                    <tr>
+                        <td class="text-nowrap">{{date}}</td>
+                        <td>{{type}}<div class="la-muted small">{{trigger}}</div></td>
+                        <td><span class="la-badge la-badge-{{class}}">{{state}}</span>
+                            {{#message}}<div class="la-muted small la-message">{{message}}</div>{{/message}}</td>
+                        <td>{{versions}}</td>
+                        <td class="text-end text-right"><a href="{{url}}">{{#str}} details, local_autoupdate {{/str}}</a></td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        {{#more}}<a href="{{moreurl}}">{{moretext}}</a>{{/more}}
+        {{/hasrows}}
+        {{^hasrows}}<p class="la-muted mb-0">{{none}}</p>{{/hasrows}}
+    </div>
+</div>
+{{/history}}

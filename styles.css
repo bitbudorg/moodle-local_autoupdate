@@ -1,0 +1,608 @@
+/* Styles of local_autoupdate. Colours come from the theme (Bootstrap 5 variables in Moodle 5.x,
+   Bootstrap 4 variables in Moodle 4.5) with neutral fallbacks. */
+
+.local-autoupdate {
+    --la-ok: var(--bs-success, var(--success, #357a32));
+    --la-warning: var(--bs-warning, var(--warning, #f0ad4e));
+    --la-error: var(--bs-danger, var(--danger, #ca3120));
+    --la-info: var(--bs-primary, var(--primary, #0f6cbf));
+    --la-neutral: var(--bs-secondary-color, #6a737b);
+    --la-border: var(--bs-border-color, #dee2e6);
+    --la-radius: .75rem;
+}
+
+.local-autoupdate .card {
+    border: 1px solid var(--la-border);
+    border-radius: var(--la-radius);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+
+.local-autoupdate .la-section {
+    margin-bottom: 1.5rem;
+}
+
+.local-autoupdate .la-section-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+}
+
+.local-autoupdate .la-subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 1.5rem 0 .25rem;
+}
+
+.local-autoupdate .la-muted {
+    color: var(--la-neutral);
+}
+
+/* Status box. */
+.local-autoupdate .la-hero {
+    margin-bottom: 1.5rem;
+    border-left: .4rem solid var(--la-info);
+}
+
+.local-autoupdate .la-hero-uptodate {
+    border-left-color: var(--la-ok);
+}
+
+.local-autoupdate .la-hero-update,
+.local-autoupdate .la-hero-running {
+    border-left-color: var(--la-info);
+}
+
+.local-autoupdate .la-hero-blocked {
+    border-left-color: var(--la-error);
+}
+
+.local-autoupdate .la-hero-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+}
+
+.local-autoupdate .la-hero-icon {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    font-size: 1.75rem;
+    color: #fff;
+    background: var(--la-info);
+}
+
+.local-autoupdate .la-hero-uptodate .la-hero-icon {
+    background: var(--la-ok);
+}
+
+.local-autoupdate .la-hero-blocked .la-hero-icon {
+    background: var(--la-error);
+}
+
+.local-autoupdate .la-hero-icon .icon {
+    margin: 0;
+    width: auto;
+    height: auto;
+    font-size: 1.75rem;
+    color: #fff;
+}
+
+.local-autoupdate .la-hero-text {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.local-autoupdate .la-hero-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 .25rem;
+}
+
+.local-autoupdate .la-hero-subtitle {
+    color: var(--la-neutral);
+}
+
+.local-autoupdate .la-hero-desc,
+.local-autoupdate .la-hero-notice {
+    margin: .5rem 0 0;
+}
+
+.local-autoupdate .la-hero-notice {
+    color: var(--la-error);
+}
+
+.local-autoupdate .la-hero-meta {
+    margin-top: .5rem;
+    font-size: .875rem;
+    color: var(--la-neutral);
+}
+
+.local-autoupdate .la-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+}
+
+/* Summary cards. */
+.local-autoupdate .la-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.local-autoupdate a.la-card {
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.local-autoupdate a.la-card:hover,
+.local-autoupdate a.la-card:focus {
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .08);
+    transform: translateY(-1px);
+}
+
+.local-autoupdate .la-card-head {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--la-neutral);
+}
+
+.local-autoupdate .la-card-head .icon {
+    margin: 0;
+}
+
+.local-autoupdate .la-card-value {
+    margin-top: .5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.local-autoupdate .la-state-ok .la-card-value {
+    color: var(--la-ok);
+}
+
+.local-autoupdate .la-state-warning .la-card-value {
+    color: #8a5a00;
+}
+
+.local-autoupdate .la-state-error .la-card-value {
+    color: var(--la-error);
+}
+
+.local-autoupdate .la-card-meta {
+    margin-top: .25rem;
+    font-size: .85rem;
+    color: var(--la-neutral);
+}
+
+/* Lists and tables. */
+.local-autoupdate .la-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.local-autoupdate .la-list-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem 1rem;
+    padding: .75rem 0;
+    border-top: 1px solid var(--la-border);
+}
+
+.local-autoupdate .la-list-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.local-autoupdate .la-update-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.local-autoupdate .la-update-versions .icon {
+    margin: 0 .25rem;
+}
+
+.local-autoupdate .la-checking {
+    color: var(--la-neutral);
+    margin-bottom: .75rem;
+}
+
+.local-autoupdate .la-table {
+    margin-bottom: .5rem;
+}
+
+.local-autoupdate .la-table th {
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--la-neutral);
+    border-top: 0;
+}
+
+.local-autoupdate .la-table td {
+    vertical-align: middle;
+}
+
+.local-autoupdate .la-message {
+    max-width: 32rem;
+}
+
+.local-autoupdate .la-action {
+    margin-top: .25rem;
+    font-weight: 600;
+}
+
+/* Status badges (same look in Moodle 4.5 and 5.x). */
+.local-autoupdate .la-badge {
+    display: inline-block;
+    padding: .2em .6em;
+    border-radius: 1rem;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--la-neutral);
+}
+
+.local-autoupdate .la-badge-ok {
+    background: var(--la-ok);
+}
+
+.local-autoupdate .la-badge-info {
+    background: var(--la-info);
+}
+
+.local-autoupdate .la-badge-warning {
+    background: var(--la-warning);
+    color: #1d2125;
+}
+
+.local-autoupdate .la-badge-error {
+    background: var(--la-error);
+}
+
+.local-autoupdate .la-badge-neutral {
+    background: #e9ecef;
+    color: #1d2125;
+}
+
+/* Requirements page. */
+.local-autoupdate .la-req-group .la-list-item {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(10rem, 2fr) 3fr;
+    gap: .25rem 1rem;
+}
+
+.local-autoupdate .la-req-name {
+    font-weight: 600;
+}
+
+.local-autoupdate .la-req-info {
+    color: var(--la-neutral);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+    .local-autoupdate .la-req-group .la-list-item {
+        grid-template-columns: 6.5rem 1fr;
+    }
+
+    .local-autoupdate .la-req-info {
+        grid-column: 2;
+    }
+}
+
+/* Progress page. */
+.local-autoupdate .la-progress {
+    height: 1.25rem;
+    border-radius: 1rem;
+}
+
+/* Forms of the planning, rollback and backup pages. */
+.local-autoupdate .la-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.local-autoupdate .la-choices-2 {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+}
+
+.local-autoupdate .la-choice {
+    position: relative;
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--la-border);
+    border-radius: var(--la-radius);
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.local-autoupdate .la-choice:hover {
+    border-color: var(--la-info);
+}
+
+.local-autoupdate .la-choice input {
+    margin-top: .3rem;
+    flex: 0 0 auto;
+}
+
+.local-autoupdate .la-choice:has(input:checked) {
+    border-color: var(--la-info);
+    box-shadow: 0 0 0 .15rem rgba(15, 108, 191, .15);
+    background-color: rgba(15, 108, 191, .04);
+}
+
+.local-autoupdate .la-choice-body {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.local-autoupdate .la-choice-title {
+    font-weight: 600;
+}
+
+.local-autoupdate .la-choice-desc,
+.local-autoupdate .la-help {
+    font-size: .875rem;
+    color: var(--la-neutral);
+}
+
+.local-autoupdate .la-help {
+    margin-top: .35rem;
+}
+
+.local-autoupdate .la-disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.local-autoupdate .la-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .75rem;
+}
+
+.local-autoupdate .la-pill {
+    margin: 0;
+    cursor: pointer;
+}
+
+.local-autoupdate .la-pill input,
+.local-autoupdate .la-day input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.local-autoupdate .la-pill span {
+    display: inline-block;
+    padding: .4rem .9rem;
+    border: 1px solid var(--la-border);
+    border-radius: 2rem;
+    transition: all .15s ease;
+}
+
+.local-autoupdate .la-pill input:checked + span {
+    border-color: var(--la-info);
+    background: var(--la-info);
+    color: #fff;
+}
+
+.local-autoupdate .la-pill input:focus-visible + span,
+.local-autoupdate .la-day input:focus-visible + span {
+    outline: 2px solid var(--la-info);
+    outline-offset: 2px;
+}
+
+.local-autoupdate .la-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+.local-autoupdate .la-day {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.local-autoupdate .la-day span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid var(--la-border);
+    border-radius: 50%;
+    font-weight: 600;
+    transition: all .15s ease;
+}
+
+.local-autoupdate .la-day input:checked + span {
+    border-color: var(--la-info);
+    background: var(--la-info);
+    color: #fff;
+}
+
+.local-autoupdate .la-field {
+    margin: .75rem 0;
+}
+
+.local-autoupdate .la-field-label {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: 600;
+}
+
+.local-autoupdate .la-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.local-autoupdate .la-inline .la-field-label {
+    margin: 0 .25rem 0 0;
+}
+
+.local-autoupdate .la-inline select,
+.local-autoupdate .la-num {
+    width: auto;
+}
+
+.local-autoupdate .la-num {
+    max-width: 6rem;
+}
+
+.local-autoupdate .la-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+}
+
+.local-autoupdate .la-switch {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+    margin: .25rem 0;
+    cursor: pointer;
+}
+
+.local-autoupdate .la-schedule {
+    padding: 1rem;
+    border-radius: var(--la-radius);
+    background: rgba(0, 0, 0, .025);
+}
+
+.local-autoupdate .la-fixed {
+    padding: 1rem;
+    border-radius: var(--la-radius);
+    background: rgba(0, 0, 0, .025);
+}
+
+.local-autoupdate .la-fixed-time {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: .25rem;
+}
+
+.local-autoupdate .la-preview {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-left: .25rem solid var(--la-ok);
+    border-radius: .25rem;
+    background: rgba(53, 122, 50, .05);
+}
+
+.local-autoupdate .la-preview-list {
+    margin: 0 0 .5rem;
+    padding-left: 1.2rem;
+}
+
+.local-autoupdate .la-cron {
+    font-size: .875rem;
+    color: var(--la-neutral);
+}
+
+.local-autoupdate .la-cron-warning,
+.local-autoupdate .la-warning {
+    color: #8a5a00;
+    font-weight: 600;
+}
+
+.local-autoupdate .la-warning {
+    margin-top: .5rem;
+    padding: .6rem .9rem;
+    border-radius: .5rem;
+    background: rgba(240, 173, 78, .15);
+}
+
+.local-autoupdate .la-advanced {
+    margin-top: 1rem;
+}
+
+.local-autoupdate .la-advanced summary {
+    margin-bottom: .5rem;
+    color: var(--la-neutral);
+    cursor: pointer;
+}
+
+.local-autoupdate .la-actions {
+    margin: 1rem 0 1.5rem;
+}
+
+.local-autoupdate .la-flow {
+    margin: 0 0 1rem;
+    padding-left: 1.4rem;
+}
+
+.local-autoupdate .la-flow li {
+    margin: .2rem 0;
+}
+
+.local-autoupdate .la-note {
+    padding: .75rem 1rem;
+    border-left: .25rem solid var(--la-info);
+    border-radius: .25rem;
+    background: rgba(15, 108, 191, .05);
+}
+
+.local-autoupdate [hidden] {
+    display: none !important;
+}
+
+.local-autoupdate .la-check {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    cursor: pointer;
+}
+
+.local-autoupdate .la-codeextra-list {
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+.local-autoupdate .la-plugin-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.local-autoupdate .la-plugin-actions {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+}

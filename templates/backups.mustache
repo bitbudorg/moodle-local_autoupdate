@@ -1,0 +1,136 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_autoupdate/backups
+
+    Backups (Pro): settings and "Back up now".
+
+    Context variables required for this template:
+    * pro, action, sesskey, backupauto, schedule (schedule_fields), next, moodledata, rsync, rsyncpath, dir, defaultdir
+    * schemes (value, label, selected), backupcount, backupmaxage, gfsdaily, gfsweekly, gfsmonthly, canbackup
+
+    Example context (json):
+    {
+        "pro": false, "action": "#", "sesskey": "x"
+    }
+}}
+{{^pro}}
+<div class="local-autoupdate">
+    <div class="card la-hero la-hero-update">
+        <div class="card-body la-hero-body">
+            <div class="la-hero-text">
+                <h3 class="la-hero-title">{{#str}} bk_pro_title, local_autoupdate {{/str}} <span class="la-badge la-badge-info">Pro</span></h3>
+                <p class="la-hero-desc">{{#str}} bk_pro_desc, local_autoupdate {{/str}}</p>
+                <ul class="la-flow">
+                    <li>{{#str}} bk_pro_1, local_autoupdate {{/str}}</li>
+                    <li>{{#str}} bk_pro_2, local_autoupdate {{/str}}</li>
+                    <li>{{#str}} bk_pro_3, local_autoupdate {{/str}}</li>
+                    <li>{{#str}} bk_pro_4, local_autoupdate {{/str}}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{{/pro}}
+{{#pro}}
+<div class="local-autoupdate">
+    <div class="card la-hero la-hero-uptodate">
+        <div class="card-body la-hero-body">
+            <div class="la-hero-text">
+                <h3 class="la-hero-title">{{#str}} bk_title, local_autoupdate {{/str}}</h3>
+                <div class="la-hero-subtitle">{{next}}</div>
+                <p class="la-hero-desc">{{#str}} bk_consistent, local_autoupdate {{/str}}</p>
+            </div>
+            <div class="la-hero-actions">
+                {{#canbackup}}
+                <form method="post" action="{{action}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="backupnow">
+                    <button type="submit" class="btn btn-primary btn-lg">{{#str}} bk_now, local_autoupdate {{/str}}</button>
+                </form>
+                {{/canbackup}}
+            </div>
+        </div>
+    </div>
+</div>
+<form method="post" action="{{action}}" class="local-autoupdate la-form" id="local-autoupdate-backups">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="save" value="1">
+    <div class="card la-section">
+        <div class="card-body">
+            <h3 class="la-section-title">{{#str}} bk_schedule, local_autoupdate {{/str}}</h3>
+            <label class="la-switch">
+                <input type="checkbox" name="backupauto" value="1" {{#backupauto}}checked{{/backupauto}}>
+                <span>{{#str}} bk_auto_label, local_autoupdate {{/str}}</span>
+            </label>
+            <div data-show-if="backupauto=1">
+                {{#schedule}}{{> local_autoupdate/schedule_fields }}{{/schedule}}
+            </div>
+
+            <h4 class="la-subtitle">{{#str}} bk_contents, local_autoupdate {{/str}}</h4>
+            <label class="la-switch">
+                <input type="checkbox" checked disabled>
+                <span>{{#str}} bk_dbcode, local_autoupdate {{/str}}</span>
+            </label>
+            <label class="la-switch">
+                <input type="checkbox" name="backupmoodledata" value="1" {{#moodledata}}checked{{/moodledata}}>
+                <span>{{#str}} bk_moodledata_label, local_autoupdate {{/str}}</span>
+            </label>
+            <div class="la-help">{{#str}} bk_moodledata_help, local_autoupdate {{/str}}
+                {{#rsync}}<span class="la-badge la-badge-ok">rsync: {{rsyncpath}}</span>{{/rsync}}
+                {{^rsync}}<span class="la-badge la-badge-neutral">{{#str}} rb_norsync, local_autoupdate {{/str}}</span>{{/rsync}}
+            </div>
+
+            <h4 class="la-subtitle">{{#str}} bk_location, local_autoupdate {{/str}}</h4>
+            <div class="la-field">
+                <label class="la-field-label" for="la-backupdir">{{#str}} backupdir, local_autoupdate {{/str}}</label>
+                <input type="text" class="form-control" id="la-backupdir" name="backupdir" value="{{dir}}" placeholder="{{defaultdir}}">
+                <div class="la-help">{{#str}} bk_location_help, local_autoupdate, {{defaultdir}} {{/str}}</div>
+            </div>
+
+            <h4 class="la-subtitle">{{#str}} backupscheme, local_autoupdate {{/str}}</h4>
+            <div class="la-row">
+                <div class="la-field">
+                    <select class="custom-select form-select" name="backupscheme" aria-label="{{#str}} backupscheme, local_autoupdate {{/str}}">
+                        {{#schemes}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/schemes}}
+                    </select>
+                </div>
+                <div class="la-field la-inline" data-show-if="backupscheme=count">
+                    <label for="la-bcount">{{#str}} backupcount, local_autoupdate {{/str}}</label>
+                    <input type="number" min="1" max="999" class="form-control la-num" id="la-bcount" name="backupcount" value="{{backupcount}}">
+                </div>
+                <div class="la-field la-inline" data-show-if="backupscheme=age">
+                    <label for="la-bage">{{#str}} backupmaxage, local_autoupdate {{/str}}</label>
+                    <input type="number" min="1" max="3650" class="form-control la-num" id="la-bage" name="backupmaxage" value="{{backupmaxage}}">
+                </div>
+                <div class="la-field la-inline" data-show-if="backupscheme=gfs">
+                    <label for="la-gd">{{#str}} gfsdaily, local_autoupdate {{/str}}</label>
+                    <input type="number" min="0" max="365" class="form-control la-num" id="la-gd" name="gfsdaily" value="{{gfsdaily}}">
+                    <label for="la-gw">{{#str}} gfsweekly, local_autoupdate {{/str}}</label>
+                    <input type="number" min="0" max="520" class="form-control la-num" id="la-gw" name="gfsweekly" value="{{gfsweekly}}">
+                    <label for="la-gm">{{#str}} gfsmonthly, local_autoupdate {{/str}}</label>
+                    <input type="number" min="0" max="240" class="form-control la-num" id="la-gm" name="gfsmonthly" value="{{gfsmonthly}}">
+                </div>
+            </div>
+            <div class="la-help">{{#str}} bk_retention_help, local_autoupdate {{/str}}</div>
+
+            <div class="la-actions">
+                <button type="submit" class="btn btn-primary">{{#str}} savechanges {{/str}}</button>
+            </div>
+        </div>
+    </div>
+</form>
+{{/pro}}
