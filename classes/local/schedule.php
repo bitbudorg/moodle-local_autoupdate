@@ -300,8 +300,11 @@ class schedule {
         $task->set_day('*');
         $task->set_month('*');
         $task->set_day_of_week('*');
-        $task->set_disabled(!self::uses_task() && !self::backups_enabled());
-        $task->set_customised(false);
+        $enabled = self::uses_task() || self::backups_enabled();
+        $task->set_disabled(!$enabled);
+        // The default (db/tasks.php) is "disabled"; an enabled task is marked as customised so that
+        // Moodle keeps it enabled when it resets the plugin's tasks during an upgrade.
+        $task->set_customised($enabled);
         \core\task\manager::configure_scheduled_task($task);
     }
 

@@ -28,7 +28,7 @@ class defaults {
     /** @var array name => default */
     public const VALUES = [
         // Update planning.
-        'updatemode' => 'auto', 'trigger' => 'task', 'upgradetype' => 'minor', 'updateplugins' => 1,
+        'updatemode' => 'manual', 'trigger' => 'task', 'upgradetype' => 'minor', 'updateplugins' => 1,
         'compatmode' => 'disable', 'corestrategy' => 'stepwise', 'maxbranch' => 0, 'minage' => 0,
         'schedfreq' => 'daily', 'scheddays' => '0', 'schedweek' => 1, 'schedhour' => 3, 'schedminute' => 0,
         'pluginschedule' => 'with',

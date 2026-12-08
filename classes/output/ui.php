@@ -16,8 +16,6 @@
 
 namespace local_autoupdate\output;
 
-use html_writer;
-use local_autoupdate\local\compatibility;
 use local_autoupdate\local\requirements;
 use moodle_url;
 
@@ -69,6 +67,7 @@ class ui {
      * @return string HTML
      */
     public static function requirements_badge(?array $items = null): string {
+        global $OUTPUT;
         $c = 'local_autoupdate';
         try {
             $items = $items ?? requirements::check();
@@ -81,79 +80,48 @@ class ui {
         $text = get_string($ok ? 'req_overall_ok' : 'req_overall_error', $c, (object) [
             'errors' => $errors, 'warnings' => $warnings,
         ]);
-        $link = html_writer::link(new moodle_url('/local/autoupdate/requirements.php'), get_string('req_details', $c));
-        return html_writer::div(
-            self::icon($ok ? requirements::OK : requirements::ERROR) . ' ' . $text . ' ' . $link,
-            'alert ' . ($ok ? 'alert-success' : 'alert-danger') . ' local-autoupdate'
-        );
+        return $OUTPUT->render_from_template('local_autoupdate/requirements_badge', [
+            'ok' => $ok,
+            'badge' => self::badge($ok ? requirements::OK : requirements::ERROR),
+            'text' => $text,
+            'url' => (new moodle_url('/local/autoupdate/requirements.php'))->out(false),
+        ]);
     }
 
     /**
-     * Notices about configured Pro features that the active edition does not provide.
+     * Notices: first steps after the installation, configured Pro features that the active
+     * edition does not provide.
      *
      * @return string HTML
      */
     public static function edition_notices(): string {
-        $html = '';
-        foreach (\local_autoupdate\local\license::restricted_settings() as $string) {
-            $html .= html_writer::div(get_string($string, 'local_autoupdate'), 'alert alert-info');
-        }
-        return $html;
-    }
-
-    /**
-     * Result of the compatibility check of the additional plugins.
-     *
-     * @param array $compat result of compatibility::check() with 'release'
-     * @return string HTML
-     */
-    public static function compatibility(array $compat): string {
         global $OUTPUT;
+        $notices = [];
+        foreach (\local_autoupdate\local\license::restricted_settings() as $string) {
+            $notices[] = ['text' => get_string($string, 'local_autoupdate')];
+        }
         $c = 'local_autoupdate';
-        $html = $OUTPUT->heading(get_string('compat_heading', $c, $compat['release']), 4);
-        $html .= html_writer::div(
-            self::icon($compat['overall']) . ' ' . s(compatibility::summary($compat)) . ' · '
-                . get_string('compat_checked', $c, userdate($compat['time'])),
-            'mb-2'
-        );
-        if (!$compat['items']) {
-            return $html . html_writer::div(get_string('compat_none', $c), 'mb-3');
+        $setup = !get_config($c, 'setupdone') && get_config($c, 'updatemode') !== 'auto';
+        if (!$notices && !$setup) {
+            return '';
         }
-        $map = [
-            compatibility::OK => requirements::OK,
-            compatibility::UPDATE => requirements::WARNING,
-            compatibility::UNKNOWN => requirements::WARNING,
-            compatibility::INCOMPATIBLE => requirements::ERROR,
-        ];
-        $table = new \html_table();
-        $table->attributes['class'] = 'generaltable';
-        $table->head = [
-            get_string('component', $c),
-            get_string('installedversion', $c),
-            get_string('state', $c),
-            get_string('message', $c),
-        ];
-        foreach ($compat['items'] as $item) {
-            $badge = self::icon($map[$item['status']], get_string('compat_status_' . $item['status'], $c));
-            $table->data[] = [
-                s($item['name']) . html_writer::div(s($item['component']), 'small text-muted'),
-                s($item['installed']),
-                $badge,
-                s($item['reason']),
-            ];
-        }
-        return $html . html_writer::table($table);
+        return $OUTPUT->render_from_template('local_autoupdate/notices', [
+            'notices' => $notices,
+            'setup' => $setup,
+            'requrl' => (new moodle_url('/local/autoupdate/requirements.php'))->out(false),
+            'rollbackurl' => (new moodle_url('/local/autoupdate/rollback.php'))->out(false),
+            'planurl' => (new moodle_url('/local/autoupdate/plan.php'))->out(false),
+        ]);
     }
 
     /**
-     * Coloured status badge.
+     * Coloured status badge (context for the template local_autoupdate/badge).
      *
      * @param string $status ok|warning|error|info
      * @param string|null $label text of the badge (default: name of the status)
-     * @return string HTML
+     * @return array ['class', 'label']
      */
-    public static function icon(string $status, ?string $label = null): string {
-        $c = 'local_autoupdate';
+    public static function badge(string $status, ?string $label = null): array {
         $map = [
             requirements::OK => ['ok', 'status_ok'],
             requirements::WARNING => ['warning', 'status_warning'],
@@ -161,7 +129,7 @@ class ui {
             requirements::INFO => ['info', 'status_info'],
         ];
         [$class, $string] = $map[$status] ?? $map[requirements::ERROR];
-        return html_writer::span($label ?? get_string($string, $c), 'la-badge la-badge-' . $class);
+        return ['class' => $class, 'label' => $label ?? get_string($string, 'local_autoupdate')];
     }
 
     /**
@@ -173,32 +141,7 @@ class ui {
      */
     public static function form_toggles(string $formid): void {
         global $PAGE;
-        $PAGE->requires->js_amd_inline('
-(function() {
-    var form = document.getElementById(' . json_encode($formid) . ');
-    if (!form) {
-        return;
-    }
-    var value = function(name) {
-        var checked = form.querySelector("input[name=\'" + name + "\']:checked");
-        if (checked) {
-            return checked.value;
-        }
-        var select = form.querySelector("select[name=\'" + name + "\']");
-        return select ? select.value : "";
-    };
-    var update = function() {
-        form.querySelectorAll("[data-show-if], [data-hide-if]").forEach(function(el) {
-            var rule = el.getAttribute("data-show-if") || el.getAttribute("data-hide-if");
-            var parts = rule.split("=");
-            var match = value(parts[0]) === parts[1];
-            el.hidden = el.hasAttribute("data-show-if") ? !match : match;
-        });
-    };
-    form.addEventListener("change", update);
-    update();
-})();
-');
+        $PAGE->requires->js_call_amd('local_autoupdate/formtoggles', 'init', [$formid]);
     }
 
     /**

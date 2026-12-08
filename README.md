@@ -1,6 +1,6 @@
 # local_autoupdate – Automatic updates for Moodle 4.5 to 5.3
 
-Author: bitbud (info@bitbud.org)· Licence: GNU GPL v3 or later · [Deutsche Fassung](README.de.md)
+Author: bitbud (info@bitbud.org) · Licence: GNU GPL v3 or later · [Deutsche Fassung](README.de.md)
 
 This plugin updates a Moodle site **manually or automatically**, covering both Moodle core and all additional plugins. Before every update it saves the **database and the Moodle code** as a *rollback point* (optionally moodledata as well). If any step fails, the rollback point is **restored automatically**. If even that fails, the site stays in maintenance mode and the administrators get exact instructions for a manual restore. An e-mail report goes to the configured addresses after every run. The Pro edition also makes **complete, consistent backups of the running site** on a schedule.
 
@@ -12,7 +12,7 @@ Languages: Chinese (Simplified), English, French, German, Italian, Japanese and 
 2. Confirm the upgrade.
 3. Open *Site administration › Plugins › Local plugins › Auto update*. The overview opens; the tabs *Overview · Update planning · Rollback · Backups · Requirements · Settings* lead through the plugin.
 
-That is all: by default the plugin installs **minor updates and plugin updates automatically** every night at 03:00 (time zone of the site) with Moodle's own cron, in the free Basic edition too. It needs no additional programs and works with the rights of the web server user and a standard Moodle installation (see *Programs: used when present, built-in otherwise*).
+**After the installation nothing happens automatically:** the plugin starts in *manual* mode and its scheduled task is disabled. The overview shows the first steps – check the requirements, review the rollback settings (ideally test a restore on a copy of the site), then switch automatic updates on under *Update planning*. From then on the plugin installs **minor updates and plugin updates automatically** every night at 03:00 (time zone of the site) with Moodle's own cron, in the free Basic edition too; the scheduled task is enabled only while automatic updates or scheduled backups are on. It needs no additional programs and works with the rights of the web server user and a standard Moodle installation (see *Programs: used when present, built-in otherwise*).
 
 Optionally check the requirements as the **cron user**: `sudo -u www-data php local/autoupdate/cli/update.php --check`
 
@@ -38,7 +38,7 @@ The page never waits for moodle.org: if the update information is older than 6 h
 | Highest Moodle version (Pro) | Upper limit for new versions, e.g. "at most 5.2" (minor updates of the limit branch continue). |
 | Waiting time after a release | Automatic updates install a release only after it has been out for 1–30 days (build date). Manual updates are not affected. |
 
-**When?** *Automatic* (default) or *Manual*.
+**When?** *Manual* (default after installation) or *Automatic*. Selecting *Automatic* shows what will happen: at the chosen times the site switches to maintenance mode without further confirmation, saves a rollback point and replaces its code.
 
 - **Basic:** fixed daily at **03:00 in the time zone of the site** (*Site administration › Location › Time zone*); the page shows it and cannot change it.
 - **Pro:** freely chosen times with patterns: daily, working days (Mon–Fri), weekly on chosen weekdays (e.g. *every Sunday at 01:00*), monthly (e.g. *on the last Saturday of the month at 02:30*). Plugin updates can run **together with the Moodle updates** or on **their own schedule** (e.g. plugins daily, Moodle weekly).
@@ -291,3 +291,10 @@ rm /var/moodledata/climaintenance.html
 ```
 
 Logs: `moodledata/local_autoupdate/logs/<job ID>.log`
+
+## Development
+
+- JavaScript: AMD modules in `amd/src` (`overview`, `progress`, `formtoggles`), built with Moodle's `grunt amd`.
+- Web services (`db/services.php`, called via `core/ajax`): `local_autoupdate_check_updates` (background update check, `moodle/site:config`) and `local_autoupdate_get_job_status` (progress page). The latter also accepts the job's view token without login, because a rollback restores the database and with it the session table. While the site is in maintenance mode Moodle answers every request with the maintenance page; the runner embeds the progress data there, and the progress page reads it.
+- Pages are rendered with Mustache templates (`templates/`).
+- Tests: `tests/` (PHPUnit); GitHub Actions workflow in `.github/workflows/ci.yml` (moodle-plugin-ci).

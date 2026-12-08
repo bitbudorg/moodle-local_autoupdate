@@ -120,9 +120,6 @@ echo ui::navigation('backups');
 echo store_page::active_notice();
 echo $OUTPUT->render_from_template('local_autoupdate/backups', $context);
 if ($pro) {
-    echo html_writer::div(
-        store_page::table(backup_manager::BACKUP, $pageurl, get_string('bk_list', $c), get_string('bk_none', $c)),
-        'local-autoupdate'
-    );
+    echo store_page::table(backup_manager::BACKUP, $pageurl, get_string('bk_list', $c), get_string('bk_none', $c));
 }
 echo $OUTPUT->footer();

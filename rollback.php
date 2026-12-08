@@ -79,8 +79,5 @@ echo $OUTPUT->heading(get_string('pluginname', $c));
 echo ui::navigation('rollback');
 echo store_page::active_notice();
 echo $OUTPUT->render_from_template('local_autoupdate/rollback', $context);
-echo html_writer::div(
-    store_page::table(backup_manager::ROLLBACK, $pageurl, get_string('rb_points', $c), get_string('nobackups', $c)),
-    'local-autoupdate'
-);
+echo store_page::table(backup_manager::ROLLBACK, $pageurl, get_string('rb_points', $c), get_string('nobackups', $c));
 echo $OUTPUT->footer();

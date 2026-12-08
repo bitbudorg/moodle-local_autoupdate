@@ -16,14 +16,11 @@
 
 namespace local_autoupdate\output;
 
-use html_table;
-use html_writer;
 use local_autoupdate\local\backup_manager;
 use local_autoupdate\local\environment;
 use local_autoupdate\local\license;
 use local_autoupdate\local\updater;
 use moodle_url;
-use single_button;
 
 /**
  * List and actions of rollback points (rollback.php) and backups (backups.php).
@@ -63,13 +60,11 @@ class store_page {
         if (in_array($action, ['restore', 'delete'], true) && !$confirm) {
             echo $OUTPUT->header();
             echo $OUTPUT->heading(get_string($action === 'restore' ? 'restore' : 'delete', $c));
-            $msg = get_string($action === 'restore' ? 'rollback_confirm' : 'delete_confirm', $c, $a);
-            if ($action === 'restore') {
-                $msg .= html_writer::tag('p', get_string('rollback_warning', $c), ['class' => 'alert alert-danger mt-3']);
-                if (empty($backup['dataroot'])) {
-                    $msg .= html_writer::tag('p', get_string('rollback_nodataroot', $c), ['class' => 'alert alert-warning']);
-                }
-            }
+            $msg = $OUTPUT->render_from_template('local_autoupdate/store_confirm', [
+                'message' => get_string($action === 'restore' ? 'rollback_confirm' : 'delete_confirm', $c, $a),
+                'restore' => $action === 'restore',
+                'nodataroot' => $action === 'restore' && empty($backup['dataroot']),
+            ]);
             echo $OUTPUT->confirm(
                 $msg,
                 new moodle_url($pageurl, ['action' => $action, 'id' => $id, 'confirm' => 1, 'sesskey' => sesskey()]),
@@ -123,17 +118,12 @@ class store_page {
         if (!$active) {
             return '';
         }
-        return $OUTPUT->notification(
-            get_string('activejob', self::C, (object) [
+        return $OUTPUT->render_from_template('local_autoupdate/active_notice', [
+            'text' => get_string('activejob', self::C, (object) [
                 'id' => $active['id'], 'step' => get_string('step_' . ($active['step'] ?: 'start'), self::C),
-            ]) . ' ' . html_writer::link(
-                new moodle_url('/local/autoupdate/progress.php', ['job' => $active['id']]),
-                get_string('progress_show', self::C),
-                ['class' => 'btn btn-primary btn-sm ms-2']
-            ),
-            \core\output\notification::NOTIFY_WARNING,
-            false
-        );
+            ]),
+            'url' => (new moodle_url('/local/autoupdate/progress.php', ['job' => $active['id']]))->out(false),
+        ]);
     }
 
     /**
@@ -149,65 +139,48 @@ class store_page {
         global $OUTPUT;
         $c = self::C;
         $active = updater::active_job();
-        $entries = backup_manager::list($store);
-        $html = html_writer::tag('h3', $title, ['class' => 'la-section-title']);
-        if (!$entries) {
-            $html .= html_writer::tag('p', $empty, ['class' => 'la-muted mb-0']);
-            return html_writer::div(html_writer::div($html, 'card-body'), 'card la-section');
-        }
-
-        $t = new html_table();
-        $t->attributes['class'] = 'table la-table';
-        $t->head = [get_string('created', $c), get_string('release', $c), get_string('origin', $c), get_string('contents', $c),
-            get_string('size'), get_string('state', $c), html_writer::span(get_string('actions'), 'sr-only visually-hidden')];
         $root = environment::install_root();
-        foreach ($entries as $b) {
+        $rows = [];
+        foreach (backup_manager::list($store) as $b) {
             $status = $b['status'] ?? 'incomplete';
             $contents = [get_string('content_db', $c), get_string('content_code', $c)];
             if (!empty($b['dataroot'])) {
                 $contents[] = get_string('content_dataroot', $c);
             }
-            $flags = [];
-            if (!empty($b['failedrun'])) {
-                $flags[] = html_writer::span(get_string('failedrun', $c), 'la-badge la-badge-warning');
-            }
-            if (!empty($b['protected'])) {
-                $flags[] = html_writer::span(get_string('protected', $c), 'la-badge la-badge-info');
-            }
-            $buttons = [];
+            $actions = [];
             if ($status === 'complete' && ($b['installroot'] ?? '') === $root && !$active) {
-                $buttons[] = $OUTPUT->single_button(new moodle_url($pageurl, ['action' => 'restore', 'id' => $b['id'],
-                    'sesskey' => sesskey()]), get_string('restore', $c), 'post', ['type' => single_button::BUTTON_PRIMARY]);
+                $actions[] = ['action' => 'restore', 'label' => get_string('restore', $c), 'primary' => true];
             }
             if ($store === backup_manager::BACKUP || !empty($b['protected']) || license::is_pro()) {
                 $toggle = empty($b['protected']) ? 'protect' : 'unprotect';
-                $buttons[] = $OUTPUT->single_button(new moodle_url($pageurl, ['action' => $toggle, 'id' => $b['id'],
-                    'sesskey' => sesskey()]), get_string($toggle, $c), 'post');
+                $actions[] = ['action' => $toggle, 'label' => get_string($toggle, $c), 'primary' => false];
             }
-            $buttons[] = $OUTPUT->single_button(new moodle_url($pageurl, ['action' => 'delete', 'id' => $b['id'],
-                'sesskey' => sesskey()]), get_string('delete', $c), 'post');
-
+            $actions[] = ['action' => 'delete', 'label' => get_string('delete', $c), 'primary' => false];
             $origin = str_replace('-', '', $b['origin'] ?? 'preupdate');
-            $t->data[] = [
-                userdate($b['created'], get_string('strftimedatetimeshort', 'langconfig'))
-                    . html_writer::div(s($b['id']), 'small la-muted'),
-                s($b['release'] ?? '?'),
-                get_string_manager()->string_exists('origin_' . $origin, $c) ? get_string('origin_' . $origin, $c) : s($origin),
-                implode(', ', $contents),
-                $b['size'] ? display_size($b['size']) : '–',
-                html_writer::span(
-                    get_string('bstatus_' . $status, $c),
-                    'la-badge la-badge-' . ($status === 'complete' ? 'ok' : 'error')
-                )
-                    . ' ' . implode(' ', $flags) . (!empty($b['dbmethod']) ? html_writer::div(get_string(
-                        'dbmethod_' . ($b['dbmethod'] === 'php' ? 'php' : 'tool'),
-                        $c,
-                        $b['dbmethod']
-                    ), 'la-muted small') : ''),
-                html_writer::div(implode('', $buttons), 'la-hero-actions'),
+            $rows[] = [
+                'id' => $b['id'],
+                'created' => userdate($b['created'], get_string('strftimedatetimeshort', 'langconfig')),
+                'release' => $b['release'] ?? '?',
+                'origin' => get_string_manager()->string_exists('origin_' . $origin, $c) ? get_string('origin_' . $origin, $c)
+                    : $origin,
+                'contents' => implode(', ', $contents),
+                'size' => $b['size'] ? display_size($b['size']) : '–',
+                'complete' => $status === 'complete',
+                'status' => get_string('bstatus_' . $status, $c),
+                'failedrun' => !empty($b['failedrun']),
+                'protected' => !empty($b['protected']),
+                'dbmethod' => !empty($b['dbmethod'])
+                    ? get_string('dbmethod_' . ($b['dbmethod'] === 'php' ? 'php' : 'tool'), $c, $b['dbmethod']) : '',
+                'actions' => $actions,
             ];
         }
-        $html .= html_writer::div(html_writer::table($t), 'table-responsive');
-        return html_writer::div(html_writer::div($html, 'card-body'), 'card la-section');
+        return $OUTPUT->render_from_template('local_autoupdate/store_table', [
+            'title' => $title,
+            'empty' => $empty,
+            'hasrows' => (bool) $rows,
+            'rows' => $rows,
+            'actionurl' => $pageurl->out_omit_querystring(),
+            'sesskey' => sesskey(),
+        ]);
     }
 }

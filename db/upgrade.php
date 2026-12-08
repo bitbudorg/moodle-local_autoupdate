@@ -68,5 +68,10 @@ function xmldb_local_autoupdate_upgrade($oldversion) {
         \local_autoupdate\local\schedule::changed();
         upgrade_plugin_savepoint(true, 2026120500, 'local', 'autoupdate');
     }
+    if ($oldversion < 2026120700) {
+        // The task is disabled by default now; keep it enabled where automatic updates or backups are on.
+        \local_autoupdate\local\schedule::sync();
+        upgrade_plugin_savepoint(true, 2026120700, 'local', 'autoupdate');
+    }
     return true;
 }

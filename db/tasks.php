@@ -17,7 +17,8 @@
 /**
  * Scheduled task definition. The task runs every minute and starts an update only when a
  * slot of the plugin's own schedule is due (see \local_autoupdate\local\schedule). It is
- * switched off when automatic updates are off or started by a system cron job.
+ * disabled after installation and only enabled when an administrator switches on automatic
+ * updates (with the scheduled task as trigger) or scheduled backups.
  *
  * @package    local_autoupdate
  * @copyright  2026 bitbud <info@bitbud.org>
@@ -35,6 +36,7 @@ $tasks = [
         'day'       => '*',
         'month'     => '*',
         'dayofweek' => '*',
-        'disabled'  => 0,
+        // Disabled until an administrator switches automatic updates or backups on.
+        'disabled'  => 1,
     ],
 ];

@@ -12,7 +12,7 @@ Sprachen: Deutsch, Englisch, Französisch, Italienisch, Japanisch, Spanisch, ver
 2. Upgrade bestätigen.
 3. *Website-Administration › Plugins › Lokale Plugins › Automatische Aktualisierung* öffnen. Es erscheint die Übersicht; die Reiter *Übersicht · Updateplanung · Rollback · Sicherungen · Voraussetzungen · Einstellungen* führen durch das Plugin.
 
-Mehr ist nicht nötig: In der Voreinstellung spielt das Plugin **Minor- und Plugin-Updates jede Nacht um 03:00 Uhr (Zeitzone der Website) automatisch** über Moodles eigenen Cron ein – auch in der kostenfreien Basisversion. Es braucht keine Zusatzprogramme und funktioniert mit den Rechten des Webserver-Benutzers und einer Standard-Moodle-Installation (siehe *Programme: genutzt, wenn vorhanden – sonst integriert*).
+**Nach der Installation passiert nichts automatisch:** Das Plugin startet im Modus *Manuell*, seine geplante Aufgabe ist deaktiviert. Die Übersicht zeigt die ersten Schritte – Voraussetzungen prüfen, Rollback-Einstellungen ansehen (am besten eine Wiederherstellung an einer Kopie der Website testen) und dann unter *Updateplanung* automatische Updates einschalten. Ab dann spielt das Plugin **Minor- und Plugin-Updates jede Nacht um 03:00 Uhr (Zeitzone der Website) automatisch** über Moodles eigenen Cron ein – auch in der kostenfreien Basisversion; die geplante Aufgabe ist nur aktiv, solange automatische Updates oder geplante Sicherungen eingeschaltet sind. Es braucht keine Zusatzprogramme und funktioniert mit den Rechten des Webserver-Benutzers und einer Standard-Moodle-Installation (siehe *Programme: genutzt, wenn vorhanden – sonst integriert*).
 
 Optional die Voraussetzungen als **Cron-Benutzer** prüfen: `sudo -u www-data php local/autoupdate/cli/update.php --check`
 
@@ -38,7 +38,7 @@ Die Seite wartet nie auf moodle.org: Sind die Update-Informationen älter als 6 
 | Höchste Moodle-Version (Pro) | Obergrenze für neue Versionen, z. B. „höchstens 5.2“ (Minor-Updates des Grenz-Zweigs laufen weiter). |
 | Wartezeit nach einem Release | Automatische Updates spielen ein Release erst ein, wenn es 1–30 Tage verfügbar ist (Build-Datum). Manuelle Updates sind nicht betroffen. |
 
-**Wann?** *Automatisch* (Voreinstellung) oder *Manuell*.
+**Wann?** *Manuell* (Voreinstellung nach der Installation) oder *Automatisch*. Bei *Automatisch* zeigt die Seite, was passiert: Zu den gewählten Zeiten schaltet die Website ohne weitere Rückfrage in den Wartungsmodus, legt einen Rollbackpunkt an und ersetzt ihren Code.
 
 - **Basis:** fest täglich um **03:00 Uhr in der Zeitzone der Website** (*Website-Administration › Standort › Zeitzone*); die Seite zeigt das an, ändern lässt es sich nicht.
 - **Pro:** frei wählbare Zeiten mit Mustern: täglich, werktags (Mo–Fr), wöchentlich an gewählten Wochentagen (z. B. *jeden Sonntag um 01:00 Uhr*), monatlich (z. B. *am letzten Samstag im Monat um 02:30 Uhr*). Plugin-Updates laufen **zusammen mit den Moodle-Updates** oder nach **eigenem Zeitplan** (z. B. Plugins täglich, Moodle wöchentlich).
@@ -292,3 +292,10 @@ rm /var/moodledata/climaintenance.html
 ```
 
 Protokolle: `moodledata/local_autoupdate/logs/<Job-ID>.log`
+
+## Entwicklung
+
+- JavaScript: AMD-Module in `amd/src` (`overview`, `progress`, `formtoggles`), gebaut mit Moodles `grunt amd`.
+- Webservices (`db/services.php`, aufgerufen über `core/ajax`): `local_autoupdate_check_updates` (Update-Prüfung im Hintergrund, `moodle/site:config`) und `local_autoupdate_get_job_status` (Fortschrittsseite). Letzterer akzeptiert auch das Ansichts-Token des Jobs ohne Anmeldung, weil ein Rollback die Datenbank und damit die Sitzungstabelle zurücksetzt. Im Wartungsmodus beantwortet Moodle jede Anfrage mit der Wartungsseite; der Runner bettet die Fortschrittsdaten dort ein, und die Fortschrittsseite liest sie aus.
+- Seiten werden mit Mustache-Templates gerendert (`templates/`).
+- Tests: `tests/` (PHPUnit); GitHub-Actions-Workflow in `.github/workflows/ci.yml` (moodle-plugin-ci).

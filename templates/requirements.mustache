@@ -1,0 +1,59 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_autoupdate/requirements
+
+    Requirements page: checks by group, own files in the code directory, recheck button.
+
+    Context variables required for this template:
+    * groups - title, items (badge {class, label}, name, info)
+    * codeextra - see local_autoupdate/codeextra
+    * refreshurl, sesskey
+
+    Example context (json):
+    {
+        "groups": [{"title": "System", "items": [{"badge": {"class": "ok", "label": "OK"}, "name": "PHP CLI",
+                    "info": "/usr/bin/php"}]}],
+        "codeextra": {"found": false, "noref": false},
+        "refreshurl": "#", "sesskey": "x"
+    }
+}}
+<div class="local-autoupdate">
+    {{#groups}}
+    <div class="card la-section la-req-group">
+        <div class="card-body">
+            <h3 class="la-section-title">{{title}}</h3>
+            <ul class="la-list">
+                {{#items}}
+                <li class="la-list-item">
+                    <div class="la-req-status">{{#badge}}{{> local_autoupdate/badge }}{{/badge}}</div>
+                    <div class="la-req-name">{{name}}</div>
+                    <div class="la-req-info">{{info}}</div>
+                </li>
+                {{/items}}
+            </ul>
+        </div>
+    </div>
+    {{/groups}}
+    {{#codeextra}}{{> local_autoupdate/codeextra }}{{/codeextra}}
+</div>
+<form method="post" action="{{refreshurl}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="refresh" value="1">
+    <button type="submit" class="btn btn-secondary">{{#str}} req_refresh, local_autoupdate {{/str}}</button>
+</form>
+<div class="text-muted small mt-3">{{#str}} requirements_note, local_autoupdate {{/str}}</div>

@@ -121,6 +121,7 @@
             </div>
 
             <div data-show-if="updatemode=auto">
+                <div class="la-warning mb-3">{{#str}} plan_auto_warning, local_autoupdate {{/str}}</div>
                 {{#pro}}
                 <h4 class="la-subtitle">{{#str}} plan_coretimes, local_autoupdate {{/str}}</h4>
                 {{#core}}{{> local_autoupdate/schedule_fields }}{{/core}}

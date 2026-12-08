@@ -23,12 +23,15 @@
  */
 
 /**
- * Preset the notification address with the e-mail address of the primary administrator.
+ * Install in manual mode (scheduled task disabled) and preset the notification address with the
+ * e-mail address of the primary administrator.
  *
  * @return bool
  */
 function xmldb_local_autoupdate_install() {
-    // Defaults of the settings on the plugin's own pages; automatic updates are the default.
+    // Defaults of the settings on the plugin's own pages. The plugin starts in manual mode with its
+    // scheduled task disabled: nothing changes the site until an administrator has reviewed the
+    // requirements and switched automatic updates on under "Update planning".
     \local_autoupdate\local\defaults::apply();
     \local_autoupdate\local\schedule::changed();
 

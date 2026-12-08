@@ -66,43 +66,26 @@ echo ui::requirements_badge($items);
 
 $groups = [];
 foreach ($items as $item) {
-    $groups[$item['group']][] = $item;
+    $groups[$item['group']]['title'] = get_string('reqgroup_' . $item['group'], $c);
+    $groups[$item['group']]['items'][] = [
+        'badge' => ui::badge($item['status']),
+        'name' => $item['name'],
+        'info' => $item['info'],
+    ];
 }
-echo html_writer::start_div('local-autoupdate');
-foreach ($groups as $group => $list) {
-    echo html_writer::start_div('card la-section la-req-group');
-    echo html_writer::start_div('card-body');
-    echo html_writer::tag('h3', get_string('reqgroup_' . $group, $c), ['class' => 'la-section-title']);
-    echo html_writer::start_tag('ul', ['class' => 'la-list']);
-    foreach ($list as $item) {
-        echo html_writer::tag(
-            'li',
-            html_writer::div(ui::icon($item['status']), 'la-req-status')
-                . html_writer::div(s($item['name']), 'la-req-name')
-                . html_writer::div(s($item['info']), 'la-req-info'),
-            ['class' => 'la-list-item']
-        );
-    }
-    echo html_writer::end_tag('ul');
-    echo html_writer::end_div();
-    echo html_writer::end_div();
-}
-echo $OUTPUT->render_from_template('local_autoupdate/codeextra', [
-    'found' => $extra['state'] === 'found',
-    'noref' => $extra['state'] === 'noref',
-    'action' => $pageurl->out(false),
+echo $OUTPUT->render_from_template('local_autoupdate/requirements', [
+    'groups' => array_values($groups),
+    'codeextra' => [
+        'found' => $extra['state'] === 'found',
+        'noref' => $extra['state'] === 'noref',
+        'action' => $pageurl->out(false),
+        'sesskey' => sesskey(),
+        'items' => array_map(fn($rel) => ['path' => $rel, 'value' => rtrim($rel, '/')], $extra['items']),
+        'more' => !empty($extra['more']),
+        'approximate' => !empty($extra['approximate']),
+        'release' => $extra['release'],
+    ],
+    'refreshurl' => $pageurl->out(false),
     'sesskey' => sesskey(),
-    'items' => array_map(fn($rel) => ['path' => $rel, 'value' => rtrim($rel, '/')], $extra['items']),
-    'more' => !empty($extra['more']),
-    'approximate' => !empty($extra['approximate']),
-    'release' => $extra['release'],
 ]);
-echo html_writer::end_div();
-
-echo $OUTPUT->single_button(
-    new moodle_url($pageurl, ['refresh' => 1, 'sesskey' => sesskey()]),
-    get_string('req_refresh', $c),
-    'post'
-);
-echo html_writer::div(get_string('requirements_note', $c), 'text-muted small mt-3');
 echo $OUTPUT->footer();

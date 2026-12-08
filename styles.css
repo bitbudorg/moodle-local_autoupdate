@@ -577,8 +577,9 @@
     background: rgba(15, 108, 191, .05);
 }
 
-.local-autoupdate [hidden] {
-    display: none !important;
+/* Higher specificity than the display rules of the components, without !important. */
+html body .local-autoupdate [hidden] {
+    display: none;
 }
 
 .local-autoupdate .la-check {
@@ -605,4 +606,15 @@
     display: flex;
     gap: .5rem;
     flex-wrap: wrap;
+}
+
+.la-progress {
+    height: 1.5rem;
+}
+
+.la-log {
+    max-height: 24em;
+    overflow: auto;
+    font-size: .8em;
+    white-space: pre-wrap;
 }

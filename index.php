@@ -18,7 +18,8 @@
  * Overview page: state of the site, available updates, manual update, history.
  *
  * The page never waits for download.moodle.org: if the update information is old, it is
- * fetched in the background (check_ajax.php) and the page updates itself.
+ * fetched in the background (external function local_autoupdate_check_updates) and the page
+ * updates itself.
  *
  * @package    local_autoupdate
  * @copyright  2026 bitbud <info@bitbud.org>
@@ -73,60 +74,7 @@ if ($action === 'update') {
 $plan = updater::plan(false);
 $checking = overview::needs_check($plan);
 
-$PAGE->requires->js_amd_inline('
-(function() {
-    var root = document.getElementById("local-autoupdate-overview");
-    if (!root) {
-        return;
-    }
-    var running = false;
-    var check = function() {
-        if (running) {
-            return;
-        }
-        running = true;
-        var state = root.querySelector("[data-region=\'checkstate\']");
-        var updates = root.querySelector("[data-region=\'updates\']");
-        if (state) {
-            state.innerHTML = ' . json_encode($OUTPUT->pix_icon('i/loading', '') . ' ' . get_string('checking', $c)) . ';
-        }
-        var body = new URLSearchParams();
-        body.append("sesskey", root.dataset.sesskey);
-        fetch(root.dataset.checkurl, {method: "POST", body: body, credentials: "same-origin"})
-            .then(function(response) {
-                if (!response.ok) {
-                    throw new Error(response.status);
-                }
-                return response.json();
-            })
-            .then(function(data) {
-                if (!data || !data.hero) {
-                    throw new Error("invalid");
-                }
-                root.querySelector("[data-region=\'hero\']").innerHTML = data.hero;
-                updates.innerHTML = data.updates;
-            })
-            .catch(function() {
-                if (state) {
-                    state.textContent = ' . json_encode(get_string('checkfailed', $c)) . ';
-                }
-            })
-            .finally(function() {
-                running = false;
-            });
-    };
-    root.addEventListener("click", function(e) {
-        var button = e.target.closest("[data-action=\'local-autoupdate-check\']");
-        if (button) {
-            e.preventDefault();
-            check();
-        }
-    });
-    if (root.dataset.checking === "1") {
-        check();
-    }
-})();
-');
+$PAGE->requires->js_call_amd('local_autoupdate/overview', 'init', ['local-autoupdate-overview']);
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('pluginname', $c));

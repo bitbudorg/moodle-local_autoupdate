@@ -54,7 +54,8 @@ if (data_submitted() && confirm_sesskey()) {
         set_config('pluginschedule', optional_param('pluginschedule', 'with', PARAM_ALPHA) === 'own' ? 'own' : 'with', $c);
         ui::save_schedule('p');
     }
-    set_config('updatemode', optional_param('updatemode', 'auto', PARAM_ALPHA) === 'manual' ? 'manual' : 'auto', $c);
+    set_config('updatemode', optional_param('updatemode', 'manual', PARAM_ALPHA) === 'auto' ? 'auto' : 'manual', $c);
+    set_config('setupdone', 1, $c);
     set_config('trigger', optional_param('trigger', 'task', PARAM_ALPHA) === 'cli' ? 'cli' : 'task', $c);
     schedule::changed();
     redirect($PAGE->url, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);

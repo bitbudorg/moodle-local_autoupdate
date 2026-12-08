@@ -60,7 +60,6 @@ class overview {
         global $OUTPUT;
         $summary = requirements::summary();
         $context = [
-            'checkurl' => (new moodle_url('/local/autoupdate/check_ajax.php'))->out(false),
             'sesskey' => sesskey(),
             'checking' => $checking,
             'hero' => self::hero($plan, $summary, $checking),
@@ -74,7 +73,7 @@ class overview {
     }
 
     /**
-     * Rendered regions after a background check (for check_ajax.php).
+     * Rendered regions after a background check (external function check_updates).
      *
      * @param array $plan
      * @return array ['hero' => HTML, 'updates' => HTML]
